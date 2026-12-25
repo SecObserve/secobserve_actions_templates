@@ -14,7 +14,7 @@ RUN pip wheel --wheel-dir /usr/src/app/wheels_checkov -r ./requirements_checkov.
 # Go build stage for KICS
 FROM golang:1.27.5-alpine AS go-build-stage
 
-ARG KICS_VERSION=2.2.1
+ARG KICS_VERSION=2.2.3
 
 # Install kics from GitHub
 WORKDIR /usr/local/kics
@@ -27,9 +27,9 @@ RUN wget --no-verbose https://github.com/Checkmarx/kics/archive/refs/tags/v${KIC
 FROM python:3.14-alpine AS python-run-stage
 
 ARG BETTERLEAKS_VERSION=1.10.1
-ARG GRYPE_VERSION=0.122.1
-ARG KICS_VERSION=2.2.1
-ARG TRIVY_VERSION=0.76.2
+ARG GRYPE_VERSION=0.124.0
+ARG KICS_VERSION=2.2.3
+ARG TRIVY_VERSION=0.77.0
 
 ARG CREATED
 ARG REVISION
