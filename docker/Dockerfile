@@ -66,7 +66,11 @@ RUN python3 -m venv .venv \
     && deactivate \
     # Hack because Python's find_library doesn't work on Alpine
     && sed -i -e "s|get_library('crypto', 'libcrypto\.dylib', '42')|'/usr/lib/libcrypto\.so'|g" .venv/lib/python3.14/site-packages/oscrypto/_openssl/_libcrypto_cffi.py \
-    && sed -i -e "s|get_library('crypto', 'libcrypto\.dylib', '42')|'/usr/lib/libcrypto\.so'|g" .venv/lib/python3.14/site-packages/oscrypto/_openssl/_libcrypto_ctypes.py
+    && sed -i -e "s|get_library('crypto', 'libcrypto\.dylib', '42')|'/usr/lib/libcrypto\.so'|g" .venv/lib/python3.14/site-packages/oscrypto/_openssl/_libcrypto_ctypes.py \
+    # Hack because oscrypto 1.3.0 doesn't recognize OpenSSL versions with multiple digits, e.g. 3.5.10
+    && sed -i -e '/re\.search/s|\\\\d|\\\\d+|g' .venv/lib/python3.14/site-packages/oscrypto/_openssl/_libcrypto_cffi.py .venv/lib/python3.14/site-packages/oscrypto/_openssl/_libcrypto_ctypes.py \
+    # Fail the build if CryptoLyzer cannot load libcrypto
+    && .venv/bin/cryptolyze --help > /dev/null
 
 # copy and install precompiled DrHeader library and rules
 COPY docker/drheader/drheader-1.7.0-py2.py3-none-any.whl docker/drheader/rules.yml ./
